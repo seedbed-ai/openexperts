@@ -1,0 +1,35 @@
+# Choosing between agents, deterministic automation and human work
+
+Section identifier: `ai-management-01`. Independent module: `urn:seedbed-ai:rkms:ai-agent-management:ai-management-01` version `0.1.0`. Part of `urn:seedbed-ai:rkms:ai-agent-management` version `0.1.0`. **AI-authored reviewed draft; not action authorization.**
+
+**Purpose:** Choose an execution approach from task variability, verifiability, consequence and customer value.
+
+**Scope and applicability:** Work selection and baseline comparison.
+
+**Conceptual prerequisites:** No prior library section required; domain terms are explained locally.
+
+**Supplementary cross-references:** `ai-agent-internals`, `business-management-strategy`, `ai-management-08`, `ai-management-11`. These references do not grant authority, cause retrieval or impose required dependencies.
+
+An agent system is a model embedded in an execution arrangement: instructions, observations, tools, state, stopping rules and the people or services that authorize its effects. This module uses *workflow* for a system whose control path is largely predefined and *agent loop* for one in which a model chooses some next steps from observations. These are design options along a continuum, not mutually exclusive product categories. A workflow can call a model for classification; an agent can invoke a deterministic workflow for payment calculation. Anthropic's operational guidance makes a similar distinction and recommends adding complexity only when a simpler approach is inadequate. That is engineering guidance, not an experimentally proven universal order of adoption. [B-C01] [B-S01]
+
+**Original synthesis — evaluate the work before choosing the worker.** Describe four properties: how variable the required path is, how easily the result can be checked, what a mistaken action can affect, and how expensive recovery would be. Variability creates a possible reason to use model judgment. Cheap verification creates a way to contain its errors. High consequence and poor reversibility create a reason to constrain execution, retain human decisions, or redesign the task. None of these properties alone establishes that an agent is appropriate. [B-C33]
+
+For a repeated transformation with precise rules, deterministic software usually offers a clearer correctness contract. For example, validating an invoice's arithmetic need not involve language generation. A model can extract candidate line items from an irregular document, while a parser and decimal arithmetic check totals and a person resolves ambiguous contractual meaning. Keeping these boundaries explicit lets a failure be attributed to extraction, rules, authority or human judgment instead of to an opaque end-to-end assistant.
+
+A useful comparison includes at least one inexpensive baseline: the current human process, a script, a search interface, a single model call with retrieved context, or a single agent. The baseline should receive comparable inputs and face the same acceptance criteria. A sophisticated multi-agent demonstration that receives more time, tools and background information does not establish an architectural advantage. Include the work required to prepare those inputs and assess outputs; otherwise an apparent automation gain may merely relocate work. See **ai-management-08** for evaluation and **ai-management-11** for economics.
+
+**Worked decision.** A fictional repair cooperative receives varied equipment descriptions. A rules engine can route known part numbers; an assistant can gather missing symptoms and propose diagnostic steps; a qualified technician retains safety-critical decisions. Start with drafted responses that a technician can edit. Measure resolution quality and time through accepted completion. Only expand automated actions when the proposed expansion solves a measured bottleneck and its failure can be detected and contained. A successful drafting trial does not automatically justify ordering parts or advising a hazardous repair.
+
+**Counterexample and limits.** Assigning an agent to repeatedly copy stable fields between systems can be less useful than improving the integration. Assigning a person to approve every harmless formatting change can also waste scarce review attention. Task selection must reflect the customer's objectives: accessibility, service continuity, craftsmanship or reduced cognitive load may matter alongside financial return. An organization can rationally keep a human relationship even when an automated alternative is cheaper. The Guide should ask what outcome is valuable and what authority exists; it should not infer that available automation must be used. Related knowledge: **ai-agent-internals** for model limits and **business-management-strategy** for purpose and resource allocation.
+
+## Evidence and provenance for this section
+
+Traceable claim anchors: `B-C01`, `B-C33`. The supplementary claim register maps these anchors to statements, evidence classes, qualifications and sources. Source keys cited in the body are resolved below, so this standalone body does not depend on a hidden source-register fetch.
+
+- **[B-S01] Building effective agents** — Anthropic Engineering. 2024-12-19; accessed 2026-10-26. [Source](https://www.anthropic.com/research/building-effective-agents). Evidence: heuristic; verified passage: When (and when not) to use agents; workflows and agents; workflow patterns. Limits: Vendor experience and recommendations, not a controlled comparison; page flags tooling changes since original publication.
+- **[B-S03] Towards a Science of Scaling Agent Systems, v3** — Yubin Kim et al.. 2026-04-08; accessed 2026-10-26. [Source](https://arxiv.org/html/2512.08296v3). Evidence: limited-empirical; verified passage: Sections 4.2 and 5; six benchmarks; 260 configurations; limitations on prompts, clusters and software subsets. Limits: Not established universal scaling laws; small software task subsets; architecture-specific prompts not optimized; weak absolute cross-domain prediction; no independent reproduction here.
+- **[B-S09] AI Agents That Matter** — Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir, Arvind Narayanan. 2024-07-01; accessed 2026-10-26. [Source](https://arxiv.org/html/2407.01502v1). Evidence: limited-empirical; verified passage: Sections 2, 5, 6; cost-controlled evaluation, holdouts, environment-dependent reproducibility. Limits: Analysis of selected benchmarks and agents; recommendations do not establish that one evaluation protocol fits every application.
+
+## Use and maintenance boundary
+
+Preserve the stated evaluation conditions, source limitations and distinctions between description and advice. Check mutable platform/provider details before consequential use. Reading or verifying bytes is not authorization, factual validation, faithful model introspection, model ingestion or evidence of operational Guide integration. License assertion: `NOASSERTION`. Publisher assertion: Seedbed AI LLC; AI-authored research and review perspectives are not independent human approval.

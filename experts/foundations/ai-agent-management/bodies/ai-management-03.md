@@ -1,0 +1,52 @@
+# Selecting an architecture with comparative evidence
+
+Section identifier: `ai-management-03`. Independent module: `urn:seedbed-ai:rkms:ai-agent-management:ai-management-03` version `0.1.0`. Part of `urn:seedbed-ai:rkms:ai-agent-management` version `0.1.0`. **AI-authored reviewed draft; not action authorization.**
+
+**Purpose:** Compare single agents, workflows and multi-agent arrangements using qualified evidence.
+
+**Scope and applicability:** Architecture options, opposing evidence and selection.
+
+**Conceptual prerequisites:** `ai-management-01`, `ai-management-02`
+
+**Supplementary cross-references:** `ai-agent-internals`, `business-management-strategy`, `ai-management-08`. These references do not grant authority, cause retrieval or impose required dependencies.
+
+*Single agent* means one model-directed decision stream, which may still use many tools and deterministic services. *Independent ensemble* means separate attempts followed by selection or aggregation. *Coordinator and workers* means one component assigns work and reconciles results. *Peer coordination* lets agents exchange messages or negotiate without one sole coordinator. *Hybrid* combines these arrangements. These labels describe control and information flow, not intelligence, autonomy or authority. A deterministic coordinator can manage model workers; a human can perform final synthesis.
+
+**Original synthesis — architecture selection table.** These are design hypotheses to test against the task, not empirical rankings.
+
+| Arrangement | Potential reason to choose it | Cost or failure to test |
+| --- | --- | --- |
+| Deterministic workflow with bounded model steps | Stable path, explicit input/output contracts | Brittle handling of unexpected cases; model step still needs checks |
+| Single agent with good tools | Coupled sequential decisions; common context | Context growth, serial latency, one mistaken trajectory |
+| Independent attempts plus verifier | Cheap candidate generation and strong acceptance oracle | Correlated mistakes, selection errors, duplicated compute |
+| Coordinator and workers | Separable research or artifacts; different access boundaries | Incomplete delegation, synthesis bottleneck, coordinator error |
+| Peer coordination | Information distributed among participants | Communication growth, conflicting writes, unclear termination |
+| Hybrid | Different task phases need different arrangements | More states, interfaces and recovery paths to maintain |
+
+**Empirical evidence with limited generalizability.** Kim and colleagues' v3 preprint evaluates 260 configurations across six benchmarks and three model families with controlled tools, prompts and compute. On Finance Agent, the centralized architecture cell averaged 0.631 versus 0.349 for single agent; on PlanCraft, the independent architecture cell averaged 0.170 versus 0.568 for single agent. These means aggregate the study’s tested model configurations within different architecture–benchmark cells; they are not one-model comparisons or a transferable productivity range. The paper identifies task-dependent tradeoffs and diminishing returns. Its limitations include prompts not optimized per architecture/model, only 20 tasks in each software subset, and weak absolute cross-domain prediction. Do not promote its fitted thresholds or held-out-configuration predictions into universal deployment rules. [B-C03] [B-C04] [B-S03]
+
+**Documented operational experience.** Anthropic reported that an Opus 4 lead with Sonnet 4 workers outperformed single-agent Opus 4 by 90.2% on its internal research evaluation, alongside substantially increased token consumption. This is the report’s relative performance comparison, not a 90.2 percentage-point success increase. Its scoring, task distribution and result were not independently reproduced here. The comparison suggests that parallel breadth can help that system; model mix, scaffolding and resource use prevent inferring a general architectural uplift. [B-C02] [B-S02]
+
+**Contrary practitioner interpretations.** Cognition's coding-agent analysis emphasizes that actions encode implicit decisions and parallel work can lose the context needed to keep those decisions compatible. OpenHands separately identifies context loss, rigid specialist roles and additional maintenance as reasons to consider strong single agents. These are informed engineering arguments, not universal prohibitions against multiple agents. They can coexist with positive research-system experience because the dependency structures differ. [B-C31] [B-C32] [B-S28] [B-S29]
+
+**Original selection procedure.** First test a competent single-agent or deterministic baseline. Then change one architectural factor where practical: partitioning, number of workers, reviewer or model routing. Hold acceptance criteria constant; record total compute, latency, human reconciliation and unsafe effects. Test representative coupled tasks as well as easy parallel ones. If the new system improves quality only at a much higher budget, that may still be worthwhile, but it is a quality-budget tradeoff rather than a free organizational benefit. [B-C33]
+
+For answer tasks, compare deliberation with simpler independent sampling and selection. A NeurIPS 2025 study reports that majority voting explained most gains in seven NLP benchmarks commonly attributed to multi-agent debate. Its formal no-improvement result depends on a particular belief-update model; targeted correction helped. The practical lesson is to test the source of improvement, not assume discussion creates truth. [B-C08] [B-S07]
+
+**Worked choice and counterexample.** Parallel analysts collecting dated public evidence about independent regions can reduce wall-clock time. Editing one tightly coupled transaction engine may benefit more from one decision stream plus a separate targeted reviewer. More workers are justified only when their additional information, isolation or latency benefit exceeds communication, duplicated search and integration cost. Customer security boundaries may require separate agents even without a performance gain. Related knowledge: **ai-agent-internals** for correlated errors and context limits; **business-management-strategy** for coordination design.
+
+## Evidence and provenance for this section
+
+Traceable claim anchors: `B-C02`, `B-C03`, `B-C04`, `B-C08`, `B-C31`, `B-C32`, `B-C33`. The supplementary claim register maps these anchors to statements, evidence classes, qualifications and sources. Source keys cited in the body are resolved below, so this standalone body does not depend on a hidden source-register fetch.
+
+- **[B-S01] Building effective agents** — Anthropic Engineering. 2024-12-19; accessed 2026-10-26. [Source](https://www.anthropic.com/research/building-effective-agents). Evidence: heuristic; verified passage: When (and when not) to use agents; workflows and agents; workflow patterns. Limits: Vendor experience and recommendations, not a controlled comparison; page flags tooling changes since original publication.
+- **[B-S02] How we built our multi-agent research system** — Anthropic Engineering. 2025-06-13; accessed 2026-10-26. [Source](https://www.anthropic.com/research/multi-agent-research-system). Evidence: limited-empirical; verified passage: Benefits of a multi-agent system; production reliability and engineering challenges. Limits: Internal vendor research evaluation, specific Claude models and scaffolds; larger resource use confounds causal attribution to architecture alone.
+- **[B-S03] Towards a Science of Scaling Agent Systems, v3** — Yubin Kim et al.. 2026-04-08; accessed 2026-10-26. [Source](https://arxiv.org/html/2512.08296v3). Evidence: limited-empirical; verified passage: Sections 4.2 and 5; six benchmarks; 260 configurations; limitations on prompts, clusters and software subsets. Limits: Not established universal scaling laws; small software task subsets; architecture-specific prompts not optimized; weak absolute cross-domain prediction; no independent reproduction here.
+- **[B-S07] Debate or Vote: Which Yields Better Decisions in Multi-Agent Large Language Models?** — Hyeong Kyu Choi, Xiaojin Zhu, Sharon Li. 2025; accessed 2026-10-26. [Source](https://papers.nips.cc/paper_files/paper/2025/hash/934252acd87f254d5d4672fbde283bd2-Abstract-Conference.html). Evidence: limited-empirical; verified passage: NeurIPS 2025 abstract: seven NLP benchmarks, majority vote comparison, theoretical model. Limits: Abstract inspected; theorem depends on its formal assumptions and is not a proof that all communication is useless.
+- **[B-S09] AI Agents That Matter** — Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir, Arvind Narayanan. 2024-07-01; accessed 2026-10-26. [Source](https://arxiv.org/html/2407.01502v1). Evidence: limited-empirical; verified passage: Sections 2, 5, 6; cost-controlled evaluation, holdouts, environment-dependent reproducibility. Limits: Analysis of selected benchmarks and agents; recommendations do not establish that one evaluation protocol fits every application.
+- **[B-S28] Don’t Build Multi-Agents** — Walden Yan / Cognition. 2025-06-12; accessed 2026-10-26. [Source](https://cognition.com/blog/dont-build-multi-agents). Evidence: heuristic; verified passage: Principles of Context Engineering; actions carry implicit decisions; context-passing failures. Limits: Expert interpretation from coding-agent practice; broad anti-multi-agent conclusion is not a controlled universal result; product details are dated.
+- **[B-S29] Don’t Sleep on Single-agent Systems** — Graham Neubig / OpenHands. 2024-09-26; accessed 2026-10-26. [Source](https://www.openhands.dev/blog/dont-sleep-on-single-agent-systems). Evidence: heuristic; verified passage: Issues with MAS: structure/tool access, preserving context, maintainability; single-agent alternatives. Limits: Expert argument and prototype experience, not controlled head-to-head evidence; tool/context descriptions reflect publication period.
+
+## Use and maintenance boundary
+
+Preserve the stated evaluation conditions, source limitations and distinctions between description and advice. Check mutable platform/provider details before consequential use. Reading or verifying bytes is not authorization, factual validation, faithful model introspection, model ingestion or evidence of operational Guide integration. License assertion: `NOASSERTION`. Publisher assertion: Seedbed AI LLC; AI-authored research and review perspectives are not independent human approval.

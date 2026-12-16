@@ -1,0 +1,40 @@
+# Reliability engineering, retries, idempotency and recovery
+
+Section identifier: `ai-management-10`. Independent module: `urn:seedbed-ai:rkms:ai-agent-management:ai-management-10` version `0.1.0`. Part of `urn:seedbed-ai:rkms:ai-agent-management` version `0.1.0`. **AI-authored reviewed draft; not action authorization.**
+
+**Purpose:** Recover from partial failures without duplicating or inventing effects.
+
+**Scope and applicability:** Timeouts, effect ambiguity, idempotent contracts, retries and reconciliation.
+
+**Conceptual prerequisites:** `ai-management-05`, `ai-management-06`
+
+**Supplementary cross-references:** `github-operations-strategy`, `business-management-strategy`, `ai-management-07`. These references do not grant authority, cause retrieval or impose required dependencies.
+
+An agent run crosses multiple failure boundaries: model calls, parsing, tools, remote services, persistence and human review. *Retry* repeats an attempt. *Idempotency* means repeating the defined operation has the same intended effect as performing it once under the contract. *Recovery* reconciles actual state and resumes or compensates within current authority. A tool's timeout means the caller lacks a timely response; it does not prove the remote effect never happened. [B-C14] [B-S13]
+
+**Documented engineering behavior.** Amazon's idempotency discussion explains why a caller-provided operation identity can distinguish duplicate delivery from a new, intentionally similar request. Safe implementation needs server-side handling tied to effects, defined deduplication scope/retention and rejection of mismatched intent. Merely generating a UUID on the client does not ensure exactly-once effects. Read the actual endpoint contract. A2A v1.0.1, for example, permits Send Message idempotency rather than guaranteeing it. [B-C13] [B-C16] [B-S12] [B-S14]
+
+**Original synthesis — classify failures before choosing a recovery.** A transient read failure may justify bounded retry. A malformed argument requires correction. An authorization denial requires resolving the authority issue, not repeated calls or another identity. An ambiguous write needs receipt lookup, resource inspection or operator reconciliation before replay. An irreversible erroneous write may require compensation and communication, not a mechanical rollback. Keep the logical operation identity across retries of the same intent; assign a new identity for a newly authorized action. Avoid asking a model to improvise that distinction from prose alone when the tool layer can enforce it.
+
+Retries consume capacity and can amplify an outage. Amazon's timeout/backoff guidance and Google SRE's retry-budget practice explain why limits, jitter and one deliberately chosen retry layer matter. Select retry count, deadline and backoff for the actual service and workload; their operational examples are not universal defaults. When a service asks clients not to retry or supplies a meaningful Retry-After, account for that contract. A root orchestration retry plus SDK retries plus worker retries can multiply attempts invisibly. [B-C14] [B-C22] [B-S13] [B-S19]
+
+Use explicit state transitions around consequential operations. An illustrative record is prepared, authorized, submitted, confirmed, failed or unknown. “Unknown” is a useful state when observation cannot distinguish success from failure. Store durable receipts and resource identifiers where available. Checkpoint the task at recoverable boundaries, while remembering that a graph checkpoint is not an external transaction receipt. **ai-management-07** covers continuity; **ai-management-05** covers conflicting writers.
+
+**Worked recovery.** A fictional inventory assistant submits a stock reservation and loses the response. It retains the operation identifier, checks whether the reservation exists and confirms the quantity against current inventory. If the service supplies an idempotent create contract, it can retry the same logical operation as specified. If there is no receipt lookup and duplicate reservations would harm customers, it returns an unresolved operation for authorized reconciliation. It does not invent a success or create a new request identifier to bypass the uncertainty.
+
+**Counterexample.** Re-running an entire “research, approve, purchase and notify” workflow because the final notification failed can repeat the purchase. Break effectful steps into explicit operations and resume from confirmed state. Similarly, restoring an old memory snapshot must not resurrect revoked permission. An interrupted worker may still be executing a remote action after a scheduler marks it failed; fencing, cancellation reconciliation and service-side authorization matter.
+
+**Limits.** Not every external system exposes idempotency, atomicity, receipts or cancellation. The honest design may need a human recovery step, a reduced action scope or a different integration. Reliability is a property of the combined system and its failure assumptions, not a claim created by adding a retry decorator. Related knowledge: **github-operations-strategy** for exact-head checks and **business-management-strategy** for risk tolerance and recovery costs.
+
+## Evidence and provenance for this section
+
+Traceable claim anchors: `B-C13`, `B-C14`, `B-C16`, `B-C22`. The supplementary claim register maps these anchors to statements, evidence classes, qualifications and sources. Source keys cited in the body are resolved below, so this standalone body does not depend on a hidden source-register fetch.
+
+- **[B-S12] Making retries safe with idempotent APIs** — Malcolm Featonby / Amazon Builders Library. publication/update date unavailable; accessed 2026-10-26. [Source](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Evidence: documented-behavior; verified passage: Client request identifiers; Retries and semantic equivalence; Late arriving requests; Same client request ID, different intent. Limits: Describes AWS design patterns; guarantees depend on actual endpoint contract, deduplication scope and retention window, not on merely adding a key.
+- **[B-S13] Timeouts, retries, and backoff with jitter** — Marc Brooker / Amazon Builders Library. 2019-12-05; accessed 2026-10-26. [Source](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter). Evidence: heuristic; verified passage: Failures Happen; retries; side effects; jitter. Limits: Operational advice for service calls; retry timing and error classification must be chosen for actual service and consequence.
+- **[B-S14] Agent2Agent Protocol specification v1.0.1** — A2A Protocol project. publication/update date unavailable; accessed 2026-10-26. [Source](https://a2a-protocol.org/v1.0.1/specification/). Evidence: documented-behavior; verified passage: Sections 3.3.1 Idempotency; 4.1 Task/TaskState; 13.1 authorization scoping; security considerations. Limits: Version-sensitive protocol; successful protocol interoperation is not organizational authority or evidence that implementations meet requirements.
+- **[B-S19] Site Reliability Engineering, Chapter 21: Handling Overload** — Google SRE. 2016; accessed 2026-10-26. [Source](https://sre.google/sre-book/handling-overload/). Evidence: heuristic; verified passage: Deciding to Retry: per-request/per-client budgets and single-layer retry rationale. Limits: Large-scale Google service experience; example budget sizes are not recommended defaults for every agent workload.
+
+## Use and maintenance boundary
+
+Preserve the stated evaluation conditions, source limitations and distinctions between description and advice. Check mutable platform/provider details before consequential use. Reading or verifying bytes is not authorization, factual validation, faithful model introspection, model ingestion or evidence of operational Guide integration. License assertion: `NOASSERTION`. Publisher assertion: Seedbed AI LLC; AI-authored research and review perspectives are not independent human approval.

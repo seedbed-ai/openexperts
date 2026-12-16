@@ -1,0 +1,41 @@
+# Scheduling, concurrency, shared state and stale decisions
+
+Section identifier: `ai-management-05`. Independent module: `urn:seedbed-ai:rkms:ai-agent-management:ai-management-05` version `0.1.0`. Part of `urn:seedbed-ai:rkms:ai-agent-management` version `0.1.0`. **AI-authored reviewed draft; not action authorization.**
+
+**Purpose:** Choose concurrency and state controls without confusing parallelism with progress.
+
+**Scope and applicability:** Scheduling, conflict prevention, cancellation and stale state.
+
+**Conceptual prerequisites:** `ai-management-04`
+
+**Supplementary cross-references:** `github-operations-strategy`, `ai-management-06`, `ai-management-10`. These references do not grant authority, cause retrieval or impose required dependencies.
+
+*Sequential* execution waits for a prerequisite result. *Parallel* execution runs independent work at the same time. *Asynchronous* execution allows a caller to proceed while work may finish later; it need not imply simultaneous execution. *Concurrency* means multiple activities can be in progress and interact with shared resources. These distinctions matter because “run in the background” does not remove dependencies, authorization checks or the need to consume a result.
+
+**Original synthesis — schedule by dependencies and scarce resources.** Represent material prerequisites explicitly. Parallelize tasks whose reads and outputs are independent enough to reconcile, and limit fan-out by provider quotas, tool capacity, budget and available human review. A critical path cannot be shortened by assigning its dependent steps to different agents. Parallel generation may reduce latency while increasing total work; speculative branches should have explicit stopping conditions. If all branches query the same rate-limited service, nominal concurrency can increase queueing and failure instead of throughput.
+
+Shared state creates a separate engineering problem from model reasoning. A model can interpret a task correctly and still overwrite a newer decision. Choose the smallest appropriate control: disjoint output ownership, immutable result objects, optimistic version checks, a single writer, a lock, a lease or a transaction. Do not rely on conversational politeness to enforce exclusion. A lease needs a duration, renewal behavior and protection against an old worker continuing after expiry; a store-enforced fencing or generation value can reject the old worker's writes. This is an implementation design, not a claim that every agent framework provides these controls.
+
+Official PostgreSQL documentation illustrates why a vague promise of “database consistency” is insufficient. Isolation levels provide different guarantees, and repeatable-read or serializable transactions can abort and require a whole-transaction retry. The guarantee concerns the database transaction, not an email or external API request performed while it was open. Other storage systems have different contracts. [B-C23] [B-S20]
+
+**Worked conflict.** Two fictional account assistants read a remaining service-credit balance. Each proposes using most of it for a different customer action. A shared transcript does not prevent overspending. An authoritative service should validate and reserve the amount atomically, or serialize approval against a current balance. If the second request fails its version/precondition check, the agent reloads current state and revises the plan; it should not repeatedly force its old decision through. A local SQL rollback cannot retract an already issued credit in an external system.
+
+Track a result's *validity interval*: which input revision, policy revision and authorization state made it usable. A completed recommendation based on yesterday's inventory may remain informative while being unsafe to execute now. Revalidate the conditions relevant to the next effect. Exact resource revision checks are especially useful for repository changes; see **github-operations-strategy**. They prevent some stale writes but do not establish that the action itself is authorized.
+
+**Cancellation and revocation.** Original synthesis: cancellation should stop new work and trigger reconciliation of in-flight effects; it cannot promise that an already committed action disappeared. Propagate an authority revision or revocation state to the enforcement point, check it before consequential writes, and reject delayed results that rely on superseded permission. An agent acknowledging “cancelled” without examining an outstanding tool call leaves an unknown state. [B-C35]
+
+**Limits.** Stronger coordination can reduce concurrency and introduce availability costs. Not every draft paragraph needs a lock. Use consequence and contention to decide which state needs enforcement, and record unresolved uncertainty when tools expose no revision or transaction mechanism. Admission control and bounded retry practices in **ai-management-10** help avoid cascading overload. [B-C22] [B-S19]
+
+## Evidence and provenance for this section
+
+Traceable claim anchors: `B-C22`, `B-C23`, `B-C35`. The supplementary claim register maps these anchors to statements, evidence classes, qualifications and sources. Source keys cited in the body are resolved below, so this standalone body does not depend on a hidden source-register fetch.
+
+- **[B-S12] Making retries safe with idempotent APIs** — Malcolm Featonby / Amazon Builders Library. publication/update date unavailable; accessed 2026-10-26. [Source](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Evidence: documented-behavior; verified passage: Client request identifiers; Retries and semantic equivalence; Late arriving requests; Same client request ID, different intent. Limits: Describes AWS design patterns; guarantees depend on actual endpoint contract, deduplication scope and retention window, not on merely adding a key.
+- **[B-S14] Agent2Agent Protocol specification v1.0.1** — A2A Protocol project. publication/update date unavailable; accessed 2026-10-26. [Source](https://a2a-protocol.org/v1.0.1/specification/). Evidence: documented-behavior; verified passage: Sections 3.3.1 Idempotency; 4.1 Task/TaskState; 13.1 authorization scoping; security considerations. Limits: Version-sensitive protocol; successful protocol interoperation is not organizational authority or evidence that implementations meet requirements.
+- **[B-S19] Site Reliability Engineering, Chapter 21: Handling Overload** — Google SRE. 2016; accessed 2026-10-26. [Source](https://sre.google/sre-book/handling-overload/). Evidence: heuristic; verified passage: Deciding to Retry: per-request/per-client budgets and single-layer retry rationale. Limits: Large-scale Google service experience; example budget sizes are not recommended defaults for every agent workload.
+- **[B-S20] PostgreSQL 18 Documentation, 13.2 Transaction Isolation** — PostgreSQL Global Development Group. publication/update date unavailable; accessed 2026-10-26. [Source](https://www.postgresql.org/docs/18/transaction-iso.html). Evidence: documented-behavior; verified passage: Read Committed; Repeatable Read; Serializable and retrying entire aborted transactions. Limits: Specific SQL implementation. External API actions are not rolled back by a database transaction; other stores have different guarantees.
+- **[B-S22] NIST SP 800-207: Zero Trust Architecture** — Scott Rose, Oliver Borchert, Stu Mitchell, Sean Connelly / NIST. 2020-08-11; accessed 2026-10-26. [Source](https://csrc.nist.gov/pubs/sp/800/207/final). Evidence: heuristic; verified passage: Abstract: no implicit trust by network location or asset ownership; authentication and authorization are separate. Limits: Architecture principles, not an agent-specific benchmark or proof that any deployment is secure.
+
+## Use and maintenance boundary
+
+Preserve the stated evaluation conditions, source limitations and distinctions between description and advice. Check mutable platform/provider details before consequential use. Reading or verifying bytes is not authorization, factual validation, faithful model introspection, model ingestion or evidence of operational Guide integration. License assertion: `NOASSERTION`. Publisher assertion: Seedbed AI LLC; AI-authored research and review perspectives are not independent human approval.
